@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+projects/*
+!projects/.gitkeep
+data/*.sqlite
+data/*.sqlite-*
+apps/studio/dist/
+coverage/
+.omni-preview/
+exports/
+uploads-tmp/

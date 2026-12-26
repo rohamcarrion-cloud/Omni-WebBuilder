@@ -1,0 +1,53 @@
+{
+  "name": "Harbor Directory",
+  "summary": "Local directory backed by SQLite or MySQL.",
+  "category": "Directory",
+  "database": "sqlite",
+  "schema": {
+    "collections": [
+      {
+        "name": "listings",
+        "label": "Listings",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "category",
+            "type": "text"
+          },
+          {
+            "name": "city",
+            "type": "text"
+          },
+          {
+            "name": "blurb",
+            "type": "text"
+          }
+        ]
+      }
+    ]
+  },
+  "seed": [
+    {
+      "title": "Cedar & Rye",
+      "category": "Cafe",
+      "city": "Kingston",
+      "blurb": "Slow coffee and rye pastry."
+    },
+    {
+      "title": "North Dock Books",
+      "category": "Shop",
+      "city": "Kingston",
+      "blurb": "Used books facing the water."
+    },
+    {
+      "title": "Field Radio",
+      "category": "Studio",
+      "city": "Rhinebeck",
+      "blurb": "Community recording rooms."
+    }
+  ]
+}

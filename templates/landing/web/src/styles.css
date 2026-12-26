@@ -1,0 +1,18 @@
+:root {
+  color: #f6f1e8;
+  background: #14110e;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page { min-height: 100vh; padding: 28px; background:
+  radial-gradient(circle at top right, #3a2a16, transparent 40%),
+  #14110e; }
+header { letter-spacing: 0.2em; text-transform: uppercase; }
+main { max-width: 760px; padding: 18vh 0; }
+h1 { font-size: clamp(44px, 8vw, 84px); line-height: 0.95; margin: 0 0 20px; }
+p { font-size: 20px; color: #d8cbb8; }
+form { display: flex; gap: 8px; margin: 32px 0; }
+input, button { border: 0; padding: 14px 16px; border-radius: 10px; font-size: 16px; }
+button { background: #e2a14a; color: #14110e; font-weight: 700; }
+.proof { font-size: 14px; }

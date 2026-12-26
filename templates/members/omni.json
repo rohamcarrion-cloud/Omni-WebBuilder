@@ -1,0 +1,32 @@
+{
+  "name": "Member Desk",
+  "summary": "Signed-in workspace with notes stored in the project database.",
+  "category": "App",
+  "database": "sqlite",
+  "auth": true,
+  "schema": {
+    "collections": [
+      {
+        "name": "notes",
+        "label": "Notes",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "body",
+            "type": "text"
+          }
+        ]
+      }
+    ]
+  },
+  "seed": [
+    {
+      "title": "Welcome",
+      "body": "This note lives in your project database."
+    }
+  ]
+}

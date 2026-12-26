@@ -1,0 +1,8 @@
+:root { color: #221c18; background: #f7f1ea; font-family: "Palatino Linotype", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page { max-width: 720px; margin: 0 auto; padding: 48px 24px; }
+.narrow { display: grid; gap: 10px; }
+input, button { padding: 12px; font: inherit; }
+.row { display: flex; gap: 8px; }
+article { border-top: 1px solid #d8cbbd; padding: 16px 0; }

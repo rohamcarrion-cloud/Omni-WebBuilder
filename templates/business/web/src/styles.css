@@ -1,0 +1,15 @@
+:root {
+  color: #102027;
+  background: #e7eef0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+nav { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero { padding: 80px 0 48px; max-width: 720px; }
+h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.05; margin: 0 0 16px; }
+.hero p { font-size: 20px; color: #345; }
+button { background: #0f3d3e; color: white; border: 0; padding: 12px 18px; border-radius: 999px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+article { background: white; padding: 28px; min-height: 140px; border-radius: 18px; font-size: 22px; }
