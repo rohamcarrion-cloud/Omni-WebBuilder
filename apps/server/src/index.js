@@ -17,6 +17,13 @@ import { previewStatus, startPreview, stopPreview } from "./preview.js";
 import { openProjectDb } from "./db/index.js";
 import { readTemplate } from "./templates.js";
 import { runChat } from "./chat.js";
+import { getCodexStatus, startCodexLogin } from "./codex.js";
+import {
+  getIntelligenceStatus,
+  runIntelligencePlan,
+  selectProvider,
+  startProviderLogin,
+} from "./intelligence/index.js";
 import { history, snapshot, undoLast } from "./git.js";
 import { exportProject } from "./export.js";
 import { publishLocal } from "./publish.js";
@@ -32,11 +39,47 @@ function sendError(res, error) {
 }
 
 app.get("/api/health", (_req, res) => {
+  const intelligence = getIntelligenceStatus();
+  const codex = getCodexStatus();
   res.json({
     ok: true,
-    chat: Boolean(config.openaiKey),
+    chat: intelligence.ready,
+    intelligence,
+    codex,
     mysql: config.mysql,
   });
+});
+
+app.get("/api/intelligence", (_req, res) => {
+  res.json(getIntelligenceStatus());
+});
+
+app.post("/api/intelligence/select", (req, res) => {
+  try {
+    res.json(selectProvider(req.body?.id));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.post("/api/intelligence/:id/login", async (req, res) => {
+  try {
+    res.json(await startProviderLogin(req.params.id));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.get("/api/codex/status", (_req, res) => {
+  res.json(getCodexStatus());
+});
+
+app.post("/api/codex/login", (_req, res) => {
+  try {
+    res.json(startCodexLogin());
+  } catch (error) {
+    sendError(res, error);
+  }
 });
 
 app.get("/api/templates", (_req, res) => {
@@ -123,6 +166,16 @@ app.post("/api/projects/:id/chat", async (req, res) => {
   try {
     const project = readManifest(req.params.id);
     const result = await runChat(project, req.body.messages || []);
+    res.json(result);
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.post("/api/projects/:id/plan", async (req, res) => {
+  try {
+    const project = readManifest(req.params.id);
+    const result = await runIntelligencePlan(project, req.body.messages || []);
     res.json(result);
   } catch (error) {
     sendError(res, error);

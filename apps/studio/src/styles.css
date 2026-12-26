@@ -37,3 +37,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; border-bottom: 1px solid #3a3228; padding: 8px; }
 .error { color: #ffb4a8; }
 .hint, .status, .empty { color: #b7aa98; }
+.codex-bar { display: flex; justify-content: space-between; gap: 16px; align-items: center; background: #211c16; border: 1px solid #3a3228; border-radius: 18px; padding: 16px 18px; margin-bottom: 28px; }
+.codex-bar p { margin: 6px 0 0; }
+.provider-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.provider { border: 1px solid #4a4034; border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #b7aa98; }
+.provider.ready { color: #efe7d8; border-color: #c9842a; }

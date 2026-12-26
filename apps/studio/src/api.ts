@@ -11,7 +11,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ ok: boolean; chat: boolean }>("/api/health"),
+  health: () => request<{ ok: boolean; chat: boolean; intelligence: IntelligenceStatus; codex: CodexStatus }>("/api/health"),
+  intelligence: () => request<IntelligenceStatus>("/api/intelligence"),
+  intelligenceLogin: (id: string) =>
+    request<ProviderStatus & { started?: boolean }>(`/api/intelligence/${id}/login`, { method: "POST" }),
+  codexStatus: () => request<CodexStatus>("/api/codex/status"),
+  codexLogin: () => request<CodexStatus & { started: boolean }>("/api/codex/login", { method: "POST" }),
   templates: () => request<{ templates: Template[] }>("/api/templates"),
   projects: () => request<{ projects: Project[] }>("/api/projects"),
   createProject: (body: { name: string; templateId: string; database?: string }) =>
@@ -75,3 +80,31 @@ export type Preview = { running: boolean; url?: string; port?: number };
 export type FileNode = { path: string; type: "file" | "dir"; children?: FileNode[] };
 export type Collection = { name: string; label: string; fields: { name: string; type: string }[] };
 export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type CodexStatus = {
+  installed: boolean;
+  loggedIn: boolean;
+  method: string;
+  detail: string;
+  version?: string;
+  started?: boolean;
+};
+
+export type ProviderStatus = {
+  id: string;
+  name: string;
+  summary: string;
+  implemented: boolean;
+  ready: boolean;
+  loggedIn: boolean;
+  method: string;
+  detail: string;
+  version?: string;
+  auth?: string;
+  started?: boolean;
+};
+
+export type IntelligenceStatus = {
+  active: string;
+  ready: boolean;
+  providers: ProviderStatus[];
+};

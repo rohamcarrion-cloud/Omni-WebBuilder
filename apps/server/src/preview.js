@@ -47,10 +47,16 @@ export async function ensureInstalled(project) {
   }
 }
 
+function previewAlive(handle) {
+  return Boolean(handle?.children?.some((child) => child.exitCode === null && !child.killed));
+}
+
 export async function startPreview(project) {
-  if (running.has(project.id)) {
-    return running.get(project.id);
+  const current = running.get(project.id);
+  if (current && previewAlive(current)) {
+    return current;
   }
+  if (current) stopPreview(project.id);
   await ensureInstalled(project);
   const webDir = resolve(project.dir, "web");
   const children = [];
@@ -114,5 +120,9 @@ export function stopPreview(projectId) {
 
 export function previewStatus(projectId) {
   const handle = running.get(projectId);
-  return handle ? { running: true, url: handle.url, port: handle.port } : { running: false };
+  if (!handle || !previewAlive(handle)) {
+    if (handle) running.delete(projectId);
+    return { running: false };
+  }
+  return { running: true, url: handle.url, port: handle.port };
 }

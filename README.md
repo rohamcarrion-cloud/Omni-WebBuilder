@@ -30,7 +30,9 @@ npm run dev
 Studio: http://127.0.0.1:5174  
 API: http://127.0.0.1:8787
 
-Built-in chat needs `OPENAI_API_KEY` in `.env`. Without it, Codex can still edit files under `projects/`.
+Chat uses Codex signed in with ChatGPT, so it follows your OpenAI plan instead of API-key billing. If the studio says you are signed out, click **Sign in with Codex** and finish the ChatGPT browser login.
+
+Intelligence sits behind provider adapters. Codex is the current planner and builder. Cursor Cloud Agents and GrokBot are reserved slots for later, so Omni can switch engines without changing project files or the studio chat loop.
 
 ## Project layout
 

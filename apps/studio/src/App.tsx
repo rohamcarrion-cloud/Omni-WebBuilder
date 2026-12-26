@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, type ChatMessage, type Collection, type FileNode, type Project, type Template } from "./api";
+import { api, type ChatMessage, type Collection, type FileNode, type IntelligenceStatus, type Project, type Template } from "./api";
 
 type Tab = "preview" | "code" | "data";
 
@@ -7,6 +7,7 @@ export default function App() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [chatReady, setChatReady] = useState(false);
+  const [intelligence, setIntelligence] = useState<IntelligenceStatus | null>(null);
   const [active, setActive] = useState<Project | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [tab, setTab] = useState<Tab>("preview");
@@ -25,6 +26,18 @@ export default function App() {
     setTemplates(templatePayload.templates);
     setProjects(projectPayload.projects);
     setChatReady(health.chat);
+    setIntelligence(health.intelligence);
+  }
+
+  async function signInCodex() {
+    setError("");
+    try {
+      const payload = await api.intelligenceLogin("codex");
+      await refreshHome();
+      setStatus(payload.detail);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start Codex sign-in");
+    }
   }
 
   useEffect(() => {
@@ -85,6 +98,7 @@ export default function App() {
           <h1>Omni WebBuilder</h1>
           <p>Create a site from a template, then keep editing it here or in Codex. SQLite is the default database. MySQL is available when you want a server engine.</p>
         </header>
+        <IntelligenceBar intelligence={intelligence} onSignIn={signInCodex} onRefresh={refreshHome} />
         {error ? <p className="error">{error}</p> : null}
         <section>
           <h2>Templates</h2>
@@ -128,7 +142,13 @@ export default function App() {
         <button className="ghost" onClick={() => setActive(null)}>All projects</button>
         <h1>{active.name}</h1>
         <p>{active.template} · {active.database}</p>
-        <ChatPanel projectId={active.id} chatReady={chatReady} onEdited={() => iframeRef.current?.contentWindow?.location.reload()} />
+        <ChatPanel
+          projectId={active.id}
+          chatReady={chatReady}
+          intelligence={intelligence}
+          onSignIn={signInCodex}
+          onEdited={() => iframeRef.current?.contentWindow?.location.reload()}
+        />
       </aside>
       <main>
         <div className="toolbar">
@@ -166,13 +186,54 @@ export default function App() {
   );
 }
 
+function IntelligenceBar({
+  intelligence,
+  onSignIn,
+  onRefresh,
+}: {
+  intelligence: IntelligenceStatus | null;
+  onSignIn: () => void;
+  onRefresh: () => void;
+}) {
+  const active = intelligence?.providers.find((provider) => provider.id === intelligence.active);
+  const signedIn = Boolean(active?.ready);
+  return (
+    <div className="codex-bar">
+      <div>
+        <strong>{active?.name || "Codex"}</strong>
+        <p className="hint">
+          {signedIn
+            ? "Signed in with ChatGPT. Omni chat uses your OpenAI plan."
+            : "Sign in with Codex to use your ChatGPT plan."}
+        </p>
+        <div className="provider-list">
+          {(intelligence?.providers || []).map((provider) => (
+            <span key={provider.id} className={provider.ready ? "provider ready" : "provider"}>
+              {provider.name}
+              {provider.implemented ? (provider.ready ? " · ready" : " · sign in") : " · later"}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="row">
+        {signedIn ? null : <button onClick={onSignIn}>Sign in with Codex</button>}
+        <button className="ghost" onClick={onRefresh}>Refresh status</button>
+      </div>
+    </div>
+  );
+}
+
 function ChatPanel({
   projectId,
   chatReady,
+  intelligence,
+  onSignIn,
   onEdited,
 }: {
   projectId: string;
   chatReady: boolean;
+  intelligence: IntelligenceStatus | null;
+  onSignIn: () => void;
   onEdited: () => void;
 }) {
   const [input, setInput] = useState("");
@@ -201,7 +262,17 @@ function ChatPanel({
   return (
     <div className="chat">
       <h2>Chat</h2>
-      {!chatReady ? <p className="hint">Add OPENAI_API_KEY to use built-in chat. Codex can edit the project folder either way.</p> : null}
+      {!chatReady ? (
+        <div className="hint">
+          <p>Sign in with Codex to use your ChatGPT plan. Omni chat does not use an API key.</p>
+          <button onClick={onSignIn}>Sign in with Codex</button>
+          {intelligence?.providers.find((provider) => provider.id === intelligence.active)?.detail ? (
+            <p>{intelligence.providers.find((provider) => provider.id === intelligence.active)?.detail}</p>
+          ) : null}
+        </div>
+      ) : (
+        <p className="hint">Using Codex with your ChatGPT plan.</p>
+      )}
       <div className="thread">
         {messages.map((message, index) => (
           <p key={index} className={message.role}>{message.content}</p>
